@@ -9,6 +9,7 @@ import { ShareModal } from './components/ShareModal';
 import { OrgStructureModal } from './components/OrgStructureModal';
 import { PmProductsModal } from './components/PmProductsModal';
 import { PresentationDeckModal } from './components/PresentationDeckModal';
+import { ZodeManualModal } from './components/ZodeManualModal';
 import { ShiftReport, MachineId, EditAuditLog, TrainingModuleId, PupPersonnel } from './types';
 import { INITIAL_SHIFT_REPORTS } from './data/initialReports';
 import { 
@@ -18,7 +19,7 @@ import {
   deleteSharedReport,
   checkServerHealth 
 } from './services/reportService';
-import { CheckCircle2, Factory, BookOpen, GraduationCap, Share2, Building2, Sliders, Presentation } from 'lucide-react';
+import { CheckCircle2, Factory, BookOpen, GraduationCap, Share2, Building2, Sliders, Presentation, FileText } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'form' | 'dashboard' | 'history'>('dashboard');
@@ -62,6 +63,7 @@ export default function App() {
 
   // Modals state
   const [isSopOpen, setIsSopOpen] = useState<boolean>(false);
+  const [isZodeManualOpen, setIsZodeManualOpen] = useState<boolean>(false);
   const [isTrainingOpen, setIsTrainingOpen] = useState<boolean>(false);
   const [isPresentationOpen, setIsPresentationOpen] = useState<boolean>(false);
   const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
@@ -234,6 +236,7 @@ export default function App() {
           }
         }}
         onOpenSop={() => setIsSopOpen(true)}
+        onOpenZodeManual={() => setIsZodeManualOpen(true)}
         onOpenTraining={() => handleOpenTraining()}
         onOpenPresentation={() => setIsPresentationOpen(true)}
         onOpenOrgStructure={() => setIsOrgStructureOpen(true)}
@@ -315,6 +318,15 @@ export default function App() {
             </button>
             <span className="text-slate-600">&bull;</span>
             <button
+              onClick={() => setIsZodeManualOpen(true)}
+              className="text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1"
+              title="Buka Buku Panduan Mesin Lipat V Otomatis ZODE (PDF & PowerPoint Bahasa Indonesia)"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Manual Book ZODE (PDF/PPTX)</span>
+            </button>
+            <span className="text-slate-600">&bull;</span>
+            <button
               onClick={() => handleOpenTraining('STOCK_PREP')}
               className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1"
               title="Buka Modul Pelatihan Stock Preparation"
@@ -378,6 +390,11 @@ export default function App() {
         isOpen={isSopOpen}
         onClose={() => setIsSopOpen(false)}
         onOpenTraining={handleOpenTraining}
+      />
+
+      <ZodeManualModal
+        isOpen={isZodeManualOpen}
+        onClose={() => setIsZodeManualOpen(false)}
       />
 
       <TrainingModal

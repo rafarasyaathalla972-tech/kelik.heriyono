@@ -22,6 +22,7 @@ interface NavbarProps {
   activeTab: 'form' | 'dashboard' | 'history';
   onTabChange: (tab: 'form' | 'dashboard' | 'history') => void;
   onOpenSop: () => void;
+  onOpenZodeManual?: () => void;
   onOpenTraining: () => void;
   onOpenPupms?: () => void;
   onOpenPresentation?: () => void;
@@ -37,6 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   onTabChange,
   onOpenSop,
+  onOpenZodeManual,
   onOpenTraining,
   onOpenPupms,
   onOpenPresentation,
@@ -242,6 +244,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               <BookOpen className="w-3.5 h-3.5 text-emerald-200" />
               <span>SOP Proses (4 Tahap)</span>
             </button>
+
+            {onOpenZodeManual && (
+              <button
+                id="btn-open-zode-manual-global"
+                onClick={onOpenZodeManual}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-sky-700 hover:bg-sky-600 text-white border border-sky-400/60 transition-colors shadow-sm"
+                title="Buka Buku Panduan Resmi Mesin Lipat V Otomatis ZODE (Lengkap Bahasa Indonesia + Unduh PDF & PowerPoint)"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-sky-200" />
+                <span>Manual ZODE (PDF/PPT)</span>
+              </button>
+            )}
 
             <button
               id="btn-open-pupms-global"
