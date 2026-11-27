@@ -23,6 +23,7 @@ interface NavbarProps {
   onTabChange: (tab: 'form' | 'dashboard' | 'history') => void;
   onOpenSop: () => void;
   onOpenZodeManual?: () => void;
+  onOpenJsmManual?: () => void;
   onOpenTraining: () => void;
   onOpenPupms?: () => void;
   onOpenPresentation?: () => void;
@@ -39,6 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onTabChange,
   onOpenSop,
   onOpenZodeManual,
+  onOpenJsmManual,
   onOpenTraining,
   onOpenPupms,
   onOpenPresentation,
@@ -189,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Quick Guidance Buttons: Always Accessible */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {onOpenPresentation && (
               <button
                 id="btn-open-presentation-global"
@@ -249,11 +251,23 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 id="btn-open-zode-manual-global"
                 onClick={onOpenZodeManual}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-sky-700 hover:bg-sky-600 text-white border border-sky-400/60 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-sky-700 hover:bg-sky-600 text-white border border-sky-400/60 transition-colors shadow-sm whitespace-nowrap shrink-0"
                 title="Buka Buku Panduan Resmi Mesin Lipat V Otomatis ZODE (Lengkap Bahasa Indonesia + Unduh PDF & PowerPoint)"
               >
                 <BookOpen className="w-3.5 h-3.5 text-sky-200" />
                 <span>Manual ZODE (PDF/PPT)</span>
+              </button>
+            )}
+
+            {onOpenJsmManual && (
+              <button
+                id="btn-open-jsm-manual-global"
+                onClick={onOpenJsmManual}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-400/60 transition-colors shadow-sm whitespace-nowrap shrink-0"
+                title="Manual Book, SOP, IK, Sparepart, Troubleshooting & Animasi Live PM JSM Type 54X11320012 1/2 (Cylinder Mould)"
+              >
+                <Factory className="w-3.5 h-3.5 text-emerald-200" />
+                <span>Manual PM JSM (Animasi)</span>
               </button>
             )}
 

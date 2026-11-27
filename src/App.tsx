@@ -10,6 +10,7 @@ import { OrgStructureModal } from './components/OrgStructureModal';
 import { PmProductsModal } from './components/PmProductsModal';
 import { PresentationDeckModal } from './components/PresentationDeckModal';
 import { ZodeManualModal } from './components/ZodeManualModal';
+import { JsmManualModal } from './components/JsmManualModal';
 import { ShiftReport, MachineId, EditAuditLog, TrainingModuleId, PupPersonnel } from './types';
 import { INITIAL_SHIFT_REPORTS } from './data/initialReports';
 import { 
@@ -64,6 +65,7 @@ export default function App() {
   // Modals state
   const [isSopOpen, setIsSopOpen] = useState<boolean>(false);
   const [isZodeManualOpen, setIsZodeManualOpen] = useState<boolean>(false);
+  const [isJsmManualOpen, setIsJsmManualOpen] = useState<boolean>(false);
   const [isTrainingOpen, setIsTrainingOpen] = useState<boolean>(false);
   const [isPresentationOpen, setIsPresentationOpen] = useState<boolean>(false);
   const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
@@ -237,6 +239,7 @@ export default function App() {
         }}
         onOpenSop={() => setIsSopOpen(true)}
         onOpenZodeManual={() => setIsZodeManualOpen(true)}
+        onOpenJsmManual={() => setIsJsmManualOpen(true)}
         onOpenTraining={() => handleOpenTraining()}
         onOpenPresentation={() => setIsPresentationOpen(true)}
         onOpenOrgStructure={() => setIsOrgStructureOpen(true)}
@@ -327,6 +330,15 @@ export default function App() {
             </button>
             <span className="text-slate-600">&bull;</span>
             <button
+              onClick={() => setIsJsmManualOpen(true)}
+              className="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1"
+              title="Manual Book, SOP, IK, Sparepart, Troubleshooting & Animasi Live PM JSM Type 54X11320012 1/2"
+            >
+              <Factory className="w-3.5 h-3.5" />
+              <span>Manual PM JSM 54X11320012 (Animasi & PDF/PPTX)</span>
+            </button>
+            <span className="text-slate-600">&bull;</span>
+            <button
               onClick={() => handleOpenTraining('STOCK_PREP')}
               className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1"
               title="Buka Modul Pelatihan Stock Preparation"
@@ -395,6 +407,11 @@ export default function App() {
       <ZodeManualModal
         isOpen={isZodeManualOpen}
         onClose={() => setIsZodeManualOpen(false)}
+      />
+
+      <JsmManualModal
+        isOpen={isJsmManualOpen}
+        onClose={() => setIsJsmManualOpen(false)}
       />
 
       <TrainingModal

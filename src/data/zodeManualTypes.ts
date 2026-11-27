@@ -55,6 +55,9 @@ export const ZODE_MANUAL_META = {
   website: 'http://www.zode.cn/',
   coverImage: '/assets/zode-manual/fig_01_cover.png',
   originalPdfUrl: '/assets/aistudio/MANUAL_BOOK_ZODE_FOLDING_7d4c303e.pdf',
-  pdfDownloadUrl: '/downloads/Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pdf',
-  pptxDownloadUrl: '/downloads/Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pptx'
+  pdfViewUrl: '/api/zode-manual/view/pdf',
+  pdfDownloadUrl: '/api/zode-manual/download/pdf',
+  pdfStaticUrl: '/downloads/Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pdf',
+  pptxDownloadUrl: '/api/zode-manual/download/pptx',
+  pptxStaticUrl: '/downloads/Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pptx'
 };

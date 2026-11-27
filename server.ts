@@ -292,6 +292,122 @@ app.post('/api/reports/bulk-sync', (req, res) => {
 });
 
 // ----------------------------------------------------
+// ZODE Manual Book Direct Download & Inline Viewer Routes
+// ----------------------------------------------------
+function resolveManualDownloadPath(filename: string): string | null {
+  const candidates = [
+    path.join(process.cwd(), 'public', 'downloads', filename),
+    path.join(process.cwd(), 'dist', 'downloads', filename),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p) && fs.statSync(p).isFile()) {
+      return p;
+    }
+  }
+  return null;
+}
+
+app.get('/api/zode-manual/download/:format', (req, res) => {
+  const format = String(req.params.format || '').toLowerCase();
+  const isPdf = format === 'pdf';
+  const isPptx = format === 'pptx';
+  if (!isPdf && !isPptx) {
+    res.status(400).json({ error: 'Format harus pdf atau pptx' });
+    return;
+  }
+
+  const filename = isPdf
+    ? 'Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pdf'
+    : 'Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pptx';
+
+  const filePath = resolveManualDownloadPath(filename);
+  if (!filePath) {
+    res.status(404).json({ error: `File ${filename} belum tersedia di server.` });
+    return;
+  }
+
+  const mimeType = isPdf
+    ? 'application/pdf'
+    : 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+
+  const stat = fs.statSync(filePath);
+  res.setHeader('Content-Type', mimeType);
+  res.setHeader('Content-Length', String(stat.size));
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  fs.createReadStream(filePath).pipe(res);
+});
+
+app.get('/api/zode-manual/view/pdf', (req, res) => {
+  const filename = 'Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pdf';
+  const filePath = resolveManualDownloadPath(filename);
+  if (!filePath) {
+    res.status(404).send('Dokumen PDF tidak ditemukan.');
+    return;
+  }
+  const stat = fs.statSync(filePath);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Length', String(stat.size));
+  res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-cache');
+  fs.createReadStream(filePath).pipe(res);
+});
+
+// ----------------------------------------------------
+// JSM 54X11320012 1/2 Cylinder Mould Manual Download & View Routes
+// ----------------------------------------------------
+app.get('/api/jsm-manual/download/:format', (req, res) => {
+  const format = String(req.params.format || '').toLowerCase();
+  const isPdf = format === 'pdf';
+  const isPptx = format === 'pptx';
+  if (!isPdf && !isPptx) {
+    res.status(400).json({ error: 'Format harus pdf atau pptx' });
+    return;
+  }
+
+  const filename = isPdf
+    ? 'Manual_Book_PM_JSM_54X11320012_Cylinder_Mould.pdf'
+    : 'Manual_Book_PM_JSM_54X11320012_Cylinder_Mould.pptx';
+
+  const filePath = resolveManualDownloadPath(filename);
+  if (!filePath) {
+    res.status(404).json({ error: `File ${filename} belum tersedia di server.` });
+    return;
+  }
+
+  const mimeType = isPdf
+    ? 'application/pdf'
+    : 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+
+  const stat = fs.statSync(filePath);
+  res.setHeader('Content-Type', mimeType);
+  res.setHeader('Content-Length', String(stat.size));
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  fs.createReadStream(filePath).pipe(res);
+});
+
+app.get('/api/jsm-manual/view/pdf', (req, res) => {
+  const filename = 'Manual_Book_PM_JSM_54X11320012_Cylinder_Mould.pdf';
+  const filePath = resolveManualDownloadPath(filename);
+  if (!filePath) {
+    res.status(404).send('Dokumen PDF Manual JSM tidak ditemukan.');
+    return;
+  }
+  const stat = fs.statSync(filePath);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Length', String(stat.size));
+  res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-cache');
+  fs.createReadStream(filePath).pipe(res);
+});
+
+// Ensure /downloads works cleanly in both dev and production builds
+app.use('/downloads', express.static(path.join(process.cwd(), 'public', 'downloads')));
+
+// ----------------------------------------------------
 // Start Server with Vite Middleware or Static Hosting
 // ----------------------------------------------------
 async function start() {

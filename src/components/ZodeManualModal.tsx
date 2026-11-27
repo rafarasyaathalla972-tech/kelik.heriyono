@@ -15,7 +15,9 @@ import {
   FileText,
   ArrowLeft,
   ArrowRight,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Loader2,
+  Printer
 } from 'lucide-react';
 import {
   ZODE_MANUAL_CHAPTERS,
@@ -30,12 +32,92 @@ interface ZodeManualModalProps {
   onClose: () => void;
 }
 
+const PDF_FILENAME = 'Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pdf';
+const PPTX_FILENAME = 'Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pptx';
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.style.display = 'none';
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 60000);
+}
+
+async function fetchBinaryWithProgress(
+  urls: string[],
+  expectedType: 'pdf' | 'pptx',
+  onProgress?: (pct: number) => void
+): Promise<Blob> {
+  let lastError: Error | null = null;
+  for (const url of urls) {
+    try {
+      const resp = await fetch(url, { cache: 'no-store' });
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} saat mengakses ${url}`);
+      }
+      const cType = (resp.headers.get('content-type') || '').toLowerCase();
+      if (cType.includes('text/html')) {
+        throw new Error(`Respons server berupa HTML, bukan file ${expectedType.toUpperCase()}`);
+      }
+
+      const contentLength = Number(resp.headers.get('content-length') || 0);
+      if (resp.body && contentLength > 0 && onProgress) {
+        const reader = resp.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let received = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            chunks.push(value);
+            received += value.length;
+            onProgress(Math.min(99, Math.round((received / contentLength) * 100)));
+          }
+        }
+        const mime =
+          expectedType === 'pdf'
+            ? 'application/pdf'
+            : 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+        const merged = new Uint8Array(received);
+        let offset = 0;
+        for (const chunk of chunks) {
+          merged.set(chunk, offset);
+          offset += chunk.length;
+        }
+        onProgress(100);
+        return new Blob([merged], { type: mime });
+      }
+
+      const rawBlob = await resp.blob();
+      if (rawBlob.size < 10000) {
+        throw new Error('Ukuran file tidak valid');
+      }
+      const mime =
+        expectedType === 'pdf'
+          ? 'application/pdf'
+          : 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      return new Blob([rawBlob], { type: mime });
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error('Gagal mengunduh file');
+    }
+  }
+  throw lastError || new Error('Gagal mengunduh dokumen');
+}
+
 export const ZodeManualModal: React.FC<ZodeManualModalProps> = ({ isOpen, onClose }) => {
   const [activeChapterId, setActiveChapterId] = useState<string>(ZODE_MANUAL_CHAPTERS[0].id);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'reader' | 'pdf-preview'>('reader');
   const [zoomedDiagram, setZoomedDiagram] = useState<ManualDiagram | null>(null);
-  const [isExportingPptx, setIsExportingPptx] = useState<boolean>(false);
+  const [downloadingType, setDownloadingType] = useState<'pdf' | 'pptx' | null>(null);
+  const [downloadProgress, setDownloadProgress] = useState<number>(0);
+  const [statusNotice, setStatusNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const activeChapterIndex = useMemo(
     () => Math.max(0, ZODE_MANUAL_CHAPTERS.findIndex((c) => c.id === activeChapterId)),
@@ -91,6 +173,13 @@ export const ZodeManualModal: React.FC<ZodeManualModalProps> = ({ isOpen, onClos
 
   if (!isOpen) return null;
 
+  const showNotice = (type: 'success' | 'error', text: string) => {
+    setStatusNotice({ type, text });
+    setTimeout(() => {
+      setStatusNotice(null);
+    }, 6000);
+  };
+
   const handleSelectSearchResult = (chapterId: string, sectionId: string) => {
     setActiveChapterId(chapterId);
     setViewMode('reader');
@@ -101,12 +190,52 @@ export const ZodeManualModal: React.FC<ZodeManualModalProps> = ({ isOpen, onClos
     }, 80);
   };
 
-  const handleDownloadPptxFallback = async () => {
-    setIsExportingPptx(true);
+  const handleDownloadPdf = async () => {
+    if (downloadingType) return;
+    setDownloadingType('pdf');
+    setDownloadProgress(0);
+    setStatusNotice(null);
     try {
-      await downloadZodeManualPptxClient();
+      const blob = await fetchBinaryWithProgress(
+        [ZODE_MANUAL_META.pdfDownloadUrl, ZODE_MANUAL_META.pdfStaticUrl],
+        'pdf',
+        (pct) => setDownloadProgress(pct)
+      );
+      triggerBlobDownload(blob, PDF_FILENAME);
+      showNotice('success', `Berhasil mengunduh ${PDF_FILENAME} (${(blob.size / (1024 * 1024)).toFixed(1)} MB).`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal mengunduh file PDF';
+      showNotice('error', `${msg}. Coba tombol "Buka Dokumen PDF" atau klik link langsung di bagian atas pratinjau.`);
     } finally {
-      setIsExportingPptx(false);
+      setDownloadingType(null);
+      setDownloadProgress(0);
+    }
+  };
+
+  const handleDownloadPptx = async () => {
+    if (downloadingType) return;
+    setDownloadingType('pptx');
+    setDownloadProgress(0);
+    setStatusNotice(null);
+    try {
+      const blob = await fetchBinaryWithProgress(
+        [ZODE_MANUAL_META.pptxDownloadUrl, ZODE_MANUAL_META.pptxStaticUrl],
+        'pptx',
+        (pct) => setDownloadProgress(pct)
+      );
+      triggerBlobDownload(blob, PPTX_FILENAME);
+      showNotice('success', `Berhasil mengunduh ${PPTX_FILENAME} (${(blob.size / (1024 * 1024)).toFixed(1)} MB).`);
+    } catch {
+      try {
+        await downloadZodeManualPptxClient();
+        showNotice('success', `PowerPoint (${PPTX_FILENAME}) berhasil dibuat & diunduh langsung dari browser.`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Gagal membuat file PowerPoint';
+        showNotice('error', msg);
+      }
+    } finally {
+      setDownloadingType(null);
+      setDownloadProgress(0);
     }
   };
 
@@ -188,35 +317,52 @@ export const ZodeManualModal: React.FC<ZodeManualModalProps> = ({ isOpen, onClos
               <span>{viewMode === 'pdf-preview' ? 'Kembali ke Mode Baca Interaktif' : 'Buka Dokumen PDF'}</span>
             </button>
 
-            <a
-              href={ZODE_MANUAL_META.pdfDownloadUrl}
-              download="Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pdf"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white border border-rose-500 transition-colors"
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={downloadingType !== null}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white border border-rose-500 transition-colors disabled:opacity-60"
               title="Unduh file PDF Bahasa Indonesia lengkap yang langsung siap dibuka tanpa perlu edit"
             >
-              <FileDown className="w-3.5 h-3.5" />
-              <span>Unduh PDF Lengkap</span>
-            </a>
-
-            <a
-              href={ZODE_MANUAL_META.pptxDownloadUrl}
-              download="Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pptx"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-400 transition-colors"
-              title="Unduh file PowerPoint (.pptx) Bahasa Indonesia siap presentasi tanpa perlu edit"
-            >
-              <Presentation className="w-3.5 h-3.5" />
-              <span>Unduh PowerPoint (.pptx)</span>
-            </a>
+              {downloadingType === 'pdf' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <FileDown className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {downloadingType === 'pdf'
+                  ? `Mengunduh PDF${downloadProgress > 0 ? ` (${downloadProgress}%)` : '...'}`
+                  : 'Unduh PDF Lengkap'}
+              </span>
+            </button>
 
             <button
               type="button"
-              onClick={handleDownloadPptxFallback}
-              disabled={isExportingPptx}
-              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors disabled:opacity-60"
-              title="Bangun ulang file PowerPoint langsung di browser"
+              onClick={handleDownloadPptx}
+              disabled={downloadingType !== null}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-400 transition-colors disabled:opacity-60"
+              title="Unduh file PowerPoint (.pptx) Bahasa Indonesia siap presentasi tanpa perlu edit"
             >
-              <FileText className="w-3.5 h-3.5 text-amber-400" />
-              <span>{isExportingPptx ? 'Menyusun...' : 'Buat Ulang PPTX'}</span>
+              {downloadingType === 'pptx' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Presentation className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {downloadingType === 'pptx'
+                  ? `Mengunduh PPTX${downloadProgress > 0 ? ` (${downloadProgress}%)` : '...'}`
+                  : 'Unduh PowerPoint (.pptx)'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+              title="Cetak atau Simpan Halaman Bab Ini ke PDF via Browser"
+            >
+              <Printer className="w-3.5 h-3.5 text-sky-400" />
+              <span>Cetak / PDF</span>
             </button>
 
             <button
@@ -230,20 +376,63 @@ export const ZodeManualModal: React.FC<ZodeManualModalProps> = ({ isOpen, onClos
           </div>
         </header>
 
+        {/* Download Status Banner */}
+        {statusNotice && (
+          <div
+            className={`px-4 sm:px-6 py-2 text-xs font-semibold flex items-center justify-between gap-2 border-b ${
+              statusNotice.type === 'success'
+                ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                : 'bg-red-50 text-red-900 border-red-200'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {statusNotice.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+              )}
+              <span>{statusNotice.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStatusNotice(null)}
+              className="text-slate-500 hover:text-slate-800"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Body */}
         {viewMode === 'pdf-preview' ? (
           <div className="flex-1 bg-slate-200 flex flex-col overflow-hidden">
             <div className="bg-slate-100 border-b border-slate-300 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
               <span>
-                Pratinjau Dokumen PDF Resmi (Bahasa Indonesia Lengkap) &mdash; Siap cetak & dibaca langsung tanpa pengeditan.
+                Pratinjau Dokumen PDF Resmi (Bahasa Indonesia Lengkap) &mdash; Siap cetak &amp; dibaca langsung tanpa pengeditan.
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  className="text-rose-700 hover:underline font-bold"
+                >
+                  Unduh PDF Bahasa Indonesia
+                </button>
+                <span className="text-slate-400">&middot;</span>
                 <a
                   href={ZODE_MANUAL_META.pdfDownloadUrl}
-                  download="Manual_Book_ZODE_V_Fold_Lengkap_Bahasa_Indonesia.pdf"
+                  download={PDF_FILENAME}
                   className="text-sky-700 hover:underline font-semibold"
                 >
-                  Simpan PDF ke Perangkat
+                  Tautan Langsung PDF
+                </a>
+                <span className="text-slate-400">&middot;</span>
+                <a
+                  href={ZODE_MANUAL_META.pptxDownloadUrl}
+                  download={PPTX_FILENAME}
+                  className="text-amber-700 hover:underline font-semibold"
+                >
+                  Tautan Langsung PPTX
                 </a>
                 <span className="text-slate-400">&middot;</span>
                 <a
@@ -256,7 +445,7 @@ export const ZodeManualModal: React.FC<ZodeManualModalProps> = ({ isOpen, onClos
               </div>
             </div>
             <iframe
-              src={ZODE_MANUAL_META.pdfDownloadUrl}
+              src={ZODE_MANUAL_META.pdfViewUrl}
               title="Pratinjau Buku Panduan ZODE Bahasa Indonesia PDF"
               className="flex-1 w-full border-0"
             />

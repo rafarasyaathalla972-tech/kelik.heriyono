@@ -74,10 +74,34 @@ function pdfText(raw: string): string {
   return s || '[Tombol HMI]';
 }
 
+import { execFileSync } from 'child_process';
+
+const OPT_IMG_DIR = '/tmp/zode_opt_img';
+
 function getLocalImgPath(imageUrl: string): string | null {
   const rel = imageUrl.startsWith('/') ? imageUrl.slice(1) : imageUrl;
   const fullPath = path.resolve('public', rel);
-  return fs.existsSync(fullPath) ? fullPath : null;
+  if (!fs.existsSync(fullPath)) return null;
+
+  fs.mkdirSync(OPT_IMG_DIR, { recursive: true });
+  const baseName = path.basename(fullPath, path.extname(fullPath)) + '.jpg';
+  const optPath = path.join(OPT_IMG_DIR, baseName);
+  if (!fs.existsSync(optPath)) {
+    try {
+      execFileSync('convert', [
+        fullPath,
+        '-background', 'white',
+        '-alpha', 'remove',
+        '-strip',
+        '-resize', '1400x1400>',
+        '-quality', '84',
+        optPath
+      ]);
+    } catch {
+      return fullPath;
+    }
+  }
+  return fs.existsSync(optPath) ? optPath : fullPath;
 }
 
 class ZodePdfBuilder {
