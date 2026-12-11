@@ -185,7 +185,7 @@ export const STOCK_PREP_FLOW_NODES: StockPrepFlowNode[] = [
       'Pantau pusaran vortex merata dan arus motor pulper tidak melebihi batas trip.'
     ],
     safetyWarning: 'Dilarang berdiri di bibir bak pulper saat agitasi aktif; wajib kunci LOTO sebelum pembersihan lubang plate bawah.',
-    hotspot: { x: 0.08, y: 0.25 }
+    hotspot: { x: 0.08, y: 0.325 }
   },
   {
     id: 'node-hdc-thickener',
@@ -209,7 +209,7 @@ export const STOCK_PREP_FLOW_NODES: StockPrepFlowNode[] = [
       'Bersihkan kerak logam yang menempel pada batang magnet Ferromagnetic setiap pergantian shift.'
     ],
     safetyWarning: 'Tutup katup atas trap HDC rapat sebelum membuka katup pembuangan bawah agar bubur bertekanan tidak menyembur.',
-    hotspot: { x: 0.21, y: 0.25 }
+    hotspot: { x: 0.265, y: 0.325 }
   },
   {
     id: 'node-ddr',
@@ -233,7 +233,7 @@ export const STOCK_PREP_FLOW_NODES: StockPrepFlowNode[] = [
       'Pastikan aliran air pelumas & pendingin seal refiner menyala sebelum start motor 110 kW.'
     ],
     safetyWarning: 'Dilarang menutup celah disc (Load In) tanpa ada aliran bubur melalui refiner — pelat cakram akan bertabrakan dan rusak fatal!',
-    hotspot: { x: 0.34, y: 0.25 }
+    hotspot: { x: 0.434, y: 0.325 }
   },
   {
     id: 'node-screening',
@@ -257,7 +257,7 @@ export const STOCK_PREP_FLOW_NODES: StockPrepFlowNode[] = [
       'Periksa perbedaan tekanan masuk vs keluar (ΔP) pada ID-10; lakukan purge otomatis jika >0.5 Bar.'
     ],
     safetyWarning: 'Jaga penutup sabuk V-belt & pelindung poros motor getar terpasang rapat; waspada lantai licin akibat limpasan reject.',
-    hotspot: { x: 0.47, y: 0.25 }
+    hotspot: { x: 0.576, y: 0.325 }
   },
   {
     id: 'node-mixing-mc',
@@ -281,7 +281,7 @@ export const STOCK_PREP_FLOW_NODES: StockPrepFlowNode[] = [
       'Verifikasi laju pompa dosing kimia (tidak ada selang tersumbat atau tangki kimia kosong).'
     ],
     safetyWarning: 'Kenakan kacamata pelindung & sarung tangan nitril saat mengisi atau mengecek tangki bahan kimia Wet Strength/Color.',
-    hotspot: { x: 0.61, y: 0.25 }
+    hotspot: { x: 0.761, y: 0.325 }
   },
   {
     id: 'node-approach',
@@ -305,7 +305,7 @@ export const STOCK_PREP_FLOW_NODES: StockPrepFlowNode[] = [
       'Pastikan seluruh ujung cone bawah Vortec tidak buntu dan aliran reject Stage 2 lancar ke pembuangan.'
     ],
     safetyWarning: 'Hindari perubahan mendadak bukaan Basis Weight Valve atau kecepatan Fan Pump (>5%) saat mesin jalan untuk mencegah sheet break.',
-    hotspot: { x: 0.74, y: 0.56 }
+    hotspot: { x: 0.224, y: 0.86 }
   },
   {
     id: 'node-jsm-pm',
@@ -329,7 +329,7 @@ export const STOCK_PREP_FLOW_NODES: StockPrepFlowNode[] = [
       'Timbang setiap Jumbo Roll hasil Turn-Up dalam satuan Kilogram (Kg) dan verifikasi mutu di Lab QC.'
     ],
     safetyWarning: 'Wajib tekan Emergency Stop saat terjadi gangguan nip roll/felt lari miring ekstrem; gunakan sarung tangan anti-sayat di area Doctor Blade.',
-    hotspot: { x: 0.89, y: 0.56 }
+    hotspot: { x: 0.70, y: 0.87 }
   }
 ];
 

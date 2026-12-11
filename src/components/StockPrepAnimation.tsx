@@ -495,16 +495,27 @@ export const StockPrepAnimation: React.FC = () => {
       ctx.font = '7px monospace';
       ctx.fillText('LIC-1 · 3%', 66, 300);
 
-      // Wire / Seal / Save-All White Water Pit (x=36..165, y=354..404)
+      // Approach System subtle zone enclosure (Stuff Box -> Fan Pump -> Vortec -> Lamort H-1000)
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.32)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(26, 250, 326, 162);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = 'bold 7.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('TAHAP 6 · APPROACH SYSTEM (SP-06)', 258, 405);
+
+      // Wire / Seal / Save-All White Water Pit (x=36..165, y=350..392)
       ctx.fillStyle = '#083344';
       ctx.strokeStyle = '#06B6D4';
-      ctx.fillRect(36, 354, 130, 46);
-      ctx.strokeRect(36, 354, 130, 46);
+      ctx.fillRect(36, 350, 130, 42);
+      ctx.strokeRect(36, 350, 130, 42);
       ctx.fillStyle = '#67E8F9';
       ctx.font = 'bold 7.5px sans-serif';
-      ctx.fillText('WIRE / SEAL / SAVE-ALL PIT', 101, 372);
+      ctx.fillText('WIRE / SEAL / SAVE-ALL PIT', 101, 368);
       ctx.font = '7px monospace';
-      ctx.fillText('White Water 0.03%', 101, 386);
+      ctx.fillText('White Water 0.03%', 101, 382);
 
       // Fan Pump Main Pipe connecting Fan Pump -> Vortec -> Lamort -> Vat JSM
       ctx.strokeStyle = '#22D3EE';
@@ -520,8 +531,8 @@ export const StockPrepAnimation: React.FC = () => {
       ctx.lineWidth = 2.5;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
-      ctx.moveTo(540, 382);
-      ctx.lineTo(166, 382);
+      ctx.moveTo(540, 394);
+      ctx.lineTo(166, 394);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -609,6 +620,10 @@ export const StockPrepAnimation: React.FC = () => {
       ctx.strokeStyle = '#4ADE80';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(365, 340, 560, 62);
+      ctx.fillStyle = '#DCFCE7';
+      ctx.font = 'bold 7.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('TAHAP 7 · PM JSM 54X11320012 (PM-07)', 820, 392);
 
       // Vat & Cylinder Mould
       ctx.fillStyle = '#0E7490';
@@ -869,9 +884,16 @@ export const StockPrepAnimation: React.FC = () => {
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
 
+    if (ny >= 0.49) {
+      // Zona B: Left side is Approach System (SP-06), Right side is PM JSM Double Felt + Yankee + Reel (PM-07)
+      setSelectedNodeId(nx < 0.365 ? 'node-approach' : 'node-jsm-pm');
+      return;
+    }
+
+    // Zona A: Select closest Stock Prep node (#1..#5)
     let closest = STOCK_PREP_FLOW_NODES[0];
     let minDist = Infinity;
-    for (const nd of STOCK_PREP_FLOW_NODES) {
+    for (const nd of STOCK_PREP_FLOW_NODES.slice(0, 5)) {
       const dist = Math.hypot(nd.hotspot.x - nx, nd.hotspot.y - ny);
       if (dist < minDist) {
         minDist = dist;
