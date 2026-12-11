@@ -404,6 +404,56 @@ app.get('/api/jsm-manual/view/pdf', (req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
+// ----------------------------------------------------
+// Stock Preparation (Cen Hun) & PM JSM Tissue Standard Download & View Routes
+// ----------------------------------------------------
+app.get('/api/stock-prep-manual/download/:format', (req, res) => {
+  const format = String(req.params.format || '').toLowerCase();
+  const isPdf = format === 'pdf';
+  const isPptx = format === 'pptx';
+  if (!isPdf && !isPptx) {
+    res.status(400).json({ error: 'Format harus pdf atau pptx' });
+    return;
+  }
+
+  const filename = isPdf
+    ? 'Manual_Book_Stock_Prep_CenHun_PM_JSM_54X11320012.pdf'
+    : 'Manual_Book_Stock_Prep_CenHun_PM_JSM_54X11320012.pptx';
+
+  const filePath = resolveManualDownloadPath(filename);
+  if (!filePath) {
+    res.status(404).json({ error: `File ${filename} belum tersedia di server.` });
+    return;
+  }
+
+  const mimeType = isPdf
+    ? 'application/pdf'
+    : 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+
+  const stat = fs.statSync(filePath);
+  res.setHeader('Content-Type', mimeType);
+  res.setHeader('Content-Length', String(stat.size));
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  fs.createReadStream(filePath).pipe(res);
+});
+
+app.get('/api/stock-prep-manual/view/pdf', (req, res) => {
+  const filename = 'Manual_Book_Stock_Prep_CenHun_PM_JSM_54X11320012.pdf';
+  const filePath = resolveManualDownloadPath(filename);
+  if (!filePath) {
+    res.status(404).send('Dokumen PDF Manual Stock Preparation tidak ditemukan.');
+    return;
+  }
+  const stat = fs.statSync(filePath);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Length', String(stat.size));
+  res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-cache');
+  fs.createReadStream(filePath).pipe(res);
+});
+
 // Ensure /downloads works cleanly in both dev and production builds
 app.use('/downloads', express.static(path.join(process.cwd(), 'public', 'downloads')));
 

@@ -11,6 +11,7 @@ import { PmProductsModal } from './components/PmProductsModal';
 import { PresentationDeckModal } from './components/PresentationDeckModal';
 import { ZodeManualModal } from './components/ZodeManualModal';
 import { JsmManualModal } from './components/JsmManualModal';
+import { StockPrepManualModal } from './components/StockPrepManualModal';
 import { ShiftReport, MachineId, EditAuditLog, TrainingModuleId, PupPersonnel } from './types';
 import { INITIAL_SHIFT_REPORTS } from './data/initialReports';
 import { 
@@ -20,7 +21,7 @@ import {
   deleteSharedReport,
   checkServerHealth 
 } from './services/reportService';
-import { CheckCircle2, Factory, BookOpen, GraduationCap, Share2, Building2, Sliders, Presentation, FileText } from 'lucide-react';
+import { CheckCircle2, Factory, BookOpen, GraduationCap, Share2, Building2, Sliders, Presentation, FileText, Waves } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'form' | 'dashboard' | 'history'>('dashboard');
@@ -66,6 +67,7 @@ export default function App() {
   const [isSopOpen, setIsSopOpen] = useState<boolean>(false);
   const [isZodeManualOpen, setIsZodeManualOpen] = useState<boolean>(false);
   const [isJsmManualOpen, setIsJsmManualOpen] = useState<boolean>(false);
+  const [isStockPrepManualOpen, setIsStockPrepManualOpen] = useState<boolean>(false);
   const [isTrainingOpen, setIsTrainingOpen] = useState<boolean>(false);
   const [isPresentationOpen, setIsPresentationOpen] = useState<boolean>(false);
   const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
@@ -240,6 +242,7 @@ export default function App() {
         onOpenSop={() => setIsSopOpen(true)}
         onOpenZodeManual={() => setIsZodeManualOpen(true)}
         onOpenJsmManual={() => setIsJsmManualOpen(true)}
+        onOpenStockPrepManual={() => setIsStockPrepManualOpen(true)}
         onOpenTraining={() => handleOpenTraining()}
         onOpenPresentation={() => setIsPresentationOpen(true)}
         onOpenOrgStructure={() => setIsOrgStructureOpen(true)}
@@ -339,6 +342,15 @@ export default function App() {
             </button>
             <span className="text-slate-600">&bull;</span>
             <button
+              onClick={() => setIsStockPrepManualOpen(true)}
+              className="text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1"
+              title="Flow Stock Preparation Cen Hun & Standar Proses Tisu PM JSM (Animasi, SOP, IK, Sparepart, Troubleshooting & PDF/PPTX)"
+            >
+              <Waves className="w-3.5 h-3.5" />
+              <span>Manual Stock Prep & Tisu (Animasi & PDF/PPTX)</span>
+            </button>
+            <span className="text-slate-600">&bull;</span>
+            <button
               onClick={() => handleOpenTraining('STOCK_PREP')}
               className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1"
               title="Buka Modul Pelatihan Stock Preparation"
@@ -412,6 +424,11 @@ export default function App() {
       <JsmManualModal
         isOpen={isJsmManualOpen}
         onClose={() => setIsJsmManualOpen(false)}
+      />
+
+      <StockPrepManualModal
+        isOpen={isStockPrepManualOpen}
+        onClose={() => setIsStockPrepManualOpen(false)}
       />
 
       <TrainingModal

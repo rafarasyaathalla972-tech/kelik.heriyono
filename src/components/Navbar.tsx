@@ -14,7 +14,8 @@ import {
   Building2,
   Users,
   Layers,
-  Presentation
+  Presentation,
+  Waves
 } from 'lucide-react';
 import { ShiftType } from '../types';
 
@@ -24,6 +25,7 @@ interface NavbarProps {
   onOpenSop: () => void;
   onOpenZodeManual?: () => void;
   onOpenJsmManual?: () => void;
+  onOpenStockPrepManual?: () => void;
   onOpenTraining: () => void;
   onOpenPupms?: () => void;
   onOpenPresentation?: () => void;
@@ -41,6 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSop,
   onOpenZodeManual,
   onOpenJsmManual,
+  onOpenStockPrepManual,
   onOpenTraining,
   onOpenPupms,
   onOpenPresentation,
@@ -268,6 +271,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Factory className="w-3.5 h-3.5 text-emerald-200" />
                 <span>Manual PM JSM (Animasi)</span>
+              </button>
+            )}
+
+            {onOpenStockPrepManual && (
+              <button
+                id="btn-open-stock-prep-manual-global"
+                onClick={onOpenStockPrepManual}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-cyan-700 hover:bg-cyan-600 text-white border border-cyan-400/60 transition-colors shadow-sm whitespace-nowrap shrink-0"
+                title="Flow Stock Preparation (Cen Hun Taiwan), Parameter Standar Tisu, SOP, IK, Sparepart, Troubleshooting & Animasi Lengkap hingga PM JSM"
+              >
+                <Waves className="w-3.5 h-3.5 text-cyan-200" />
+                <span>Manual Stock Prep (Animasi)</span>
               </button>
             )}
 
